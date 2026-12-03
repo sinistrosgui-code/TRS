@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhamento por Área - Painel do Motorista</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+
+<body class="pagina-painel">
+
+    <header class="topo">
+        <div class="topo-conteudo">
+
+            <div class="topo-logo">
+                <span>Detalhamento por Área</span>
+            </div>
+
+            <div class="topo-usuario">
+                <span>
+                    Olá,
+                    <strong id="nomeMotorista"></strong>
+                </span>
+
+                <div class="topo-botoes">
+                    <a href="painel.html" class="botao-sair">
+                        Voltar ao Painel
+                    </a>
+
+                    <a href="login.html"
+                       class="botao-sair"
+                       onclick="logout()">
+                        Sair
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="conteudo">
+
+        <section class="titulo-secao">
+            <h2>Ganhos por Área</h2>
+
+            <div class="acoes-secao">
+                <a href="painel.html" class="botao-secundario">
+                    ← Resumo Geral
+                </a>
+                <span class="mes" id="competencia"></span>
+            </div>
+        </section>
+
+        <section class="cartoes cartoes-areas">
+
+            <!-- MÉDIA -->
+            <article class="cartao cartao-area" onclick="alternarExplicacao(this)">
+                <span class="cartao-rotulo">Média</span>
+                <span class="cartao-valor" id="areaMediaValor">R$ 0,00</span>
+                <span class="cartao-subinfo" id="areaMediaTaxa" style="display:block;margin-top:8px;color:#777777;font-size:0.85rem;font-weight:600;">
+                    Taxa: R$ 0,00 / km
+                </span>
+                <span class="cartao-dica-toque">Toque ou passe o mouse para saber mais</span>
+                <div class="explicacao-area">
+                    <!-- COLE AQUI O TEXTO DE EXPLICAÇÃO DE MÉDIA -->
+                </div>
+            </article>
+
+            <!-- JORNADA -->
+            <article class="cartao cartao-area" onclick="alternarExplicacao(this)">
+                <span class="cartao-rotulo">Jornada</span>
+                <span class="cartao-valor" id="areaJornadaValor">R$ 0,00</span>
+                <span class="cartao-subinfo" id="areaJornadaTaxa" style="display:block;margin-top:8px;color:#777777;font-size:0.85rem;font-weight:600;">
+                    Taxa: R$ 0,00 / km
+                </span>
+                <span class="cartao-dica-toque">Toque ou passe o mouse para saber mais</span>
+                <div class="explicacao-area">
+                    A jornada é o seu tempo de trabalho e inclui tanto o tempo de direção quanto o tempo de espera. Cada jornada aberta deve ter no mínimo 6 horas de duração e no máximo 16 horas totais, com até 12 horas de direção e 1 hora de almoço. O descumprimento de qualquer um desses limites sujeita a penalidades. Obs: Jornada pode chegar até 20 horas mediante a justificativa ao supervisor  da operação.
+                </div>
+            </article>
+
+            <!-- INTERJORNADA -->
+            <article class="cartao cartao-area" onclick="alternarExplicacao(this)">
+                <span class="cartao-rotulo">Interjornada</span>
+                <span class="cartao-valor" id="areaInterjornadaValor">R$ 0,00</span>
+                <span class="cartao-subinfo" id="areaInterjornadaTaxa" style="display:block;margin-top:8px;color:#777777;font-size:0.85rem;font-weight:600;">
+                    Taxa: R$ 0,00 / km
+                </span>
+                <span class="cartao-dica-toque">Toque ou passe o mouse para saber mais</span>
+                <div class="explicacao-area">
+                    A interjornada é o período de descanso do motorista entre jornadas, como o pernoite. O descanso total deve ser de 11 horas, com no mínimo 8 horas seguidas antes de abrir uma nova jornada. As 3 horas restantes devem ser compensadas ao longo do dia em paradas de descanso e de carga e descarga (mínimo de 2 horas). O descumprimento de qualquer um desses critérios acarretará descontos.
+                </div>
+            </article>
+
+            <!-- PICOS -->
+            <article class="cartao cartao-area" onclick="alternarExplicacao(this)">
+                <span class="cartao-rotulo">Picos</span>
+                <span class="cartao-valor" id="areaPicosValor">R$ 0,00</span>
+                <span class="cartao-subinfo" id="areaPicosTaxa" style="display:block;margin-top:8px;color:#777777;font-size:0.85rem;font-weight:600;">
+                    Taxa: R$ 0,00 / km
+                </span>
+                <span class="cartao-dica-toque">Toque ou passe o mouse para saber mais</span>
+                <div class="explicacao-area">
+                    Se a velocidade ultrapassar 84 km/h em algum momento da jornada, descontos serão aplicados.
+                </div>
+            </article>
+
+            <!-- TOTAL -->
+            <article class="cartao destaque">
+                <span class="cartao-rotulo">Total nas Áreas</span>
+                <span class="cartao-valor" id="areaTotalValor">R$ 0,00</span>
+                <span class="cartao-subinfo" id="areaKmBase" style="display:block;margin-top:8px;color:rgba(255,255,255,0.75);font-size:0.85rem;font-weight:600;">
+                    Base: 0 km
+                </span>
+            </article>
+
+        </section>
+
+        <p class="aviso" id="avisoAreas"></p>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+
+        const supabaseClient =
+            window.supabase.createClient(
+                "https://zfujippkuopxmbuidwym.supabase.co",
+                "sb_publishable_ZP11cyNHKF88XBnLZV_--g_nSgRctad"
+            );
+
+        const motorista =
+            JSON.parse(
+                localStorage.getItem("motorista")
+            );
+
+        if (!motorista) {
+            window.location.href = "login.html";
+        }
+
+        document.getElementById("nomeMotorista")
+            .textContent = motorista.nome;
+
+        carregarDadosAreas();
+
+        function alternarExplicacao(cartaoClicado) {
+            cartaoClicado.classList.toggle("aberta");
+        }
+
+        function parseNumero(valor) {
+            if (typeof valor === "number") return Number.isFinite(valor) ? valor : 0;
+            if (!valor) return 0;
+            const limpo = String(valor).replace(",", ".").trim();
+            const num = Number(limpo);
+            return Number.isFinite(num) ? num : 0;
+        }
+
+        function moeda(valor) {
+            return Number(valor || 0).toLocaleString(
+                "pt-BR",
+                {
+                    style: "currency",
+                    currency: "BRL"
+                }
+            );
+        }
+
+        async function carregarDadosAreas() {
+
+            const aviso = document.getElementById("avisoAreas");
+
+            // 1. Busca KM e competência na tabela 'pagamentos'
+            const { data: pagamento } =
+                await supabaseClient
+                    .from("pagamentos")
+                    .select("km_quantidade, competencia")
+                    .eq("cpf_motorista", motorista.cpf)
+                    .order("id", { ascending: false })
+                    .limit(1)
+                    .maybeSingle();
+
+            const kmBase = pagamento ? parseNumero(pagamento.km_quantidade) : 0;
+
+            if (pagamento && pagamento.competencia) {
+                document.getElementById("competencia").textContent = pagamento.competencia;
+            } else {
+                document.getElementById("competencia").style.display = "none";
+            }
+
+            document.getElementById("areaKmBase").textContent =
+                `Base: ${kmBase.toLocaleString("pt-BR")} km`;
+
+            // 2. Busca as taxas na tabela 'areas'
+            const { data: area, error } =
+                await supabaseClient
+                    .from("areas")
+                    .select("*")
+                    .eq("cpf_motorista", motorista.cpf)
+                    .order("id", { ascending: false })
+                    .limit(1)
+                    .maybeSingle();
+
+            if (error || !area) {
+                aviso.textContent =
+                    "Nenhum registro encontrado na tabela de áreas para este motorista.";
+                return;
+            }
+
+            const taxaMedia = parseNumero(area.media);
+            const taxaJornada = parseNumero(area.jornada);
+            const taxaInterjornada = parseNumero(area.interjornada);
+            const taxaPicos = parseNumero(area.picos);
+
+            const valorMedia = taxaMedia * kmBase;
+            const valorJornada = taxaJornada * kmBase;
+            const valorInterjornada = taxaInterjornada * kmBase;
+            const valorPicos = taxaPicos * kmBase;
+
+            const somaValores =
+                valorMedia +
+                valorJornada +
+                valorInterjornada +
+                valorPicos;
+
+            // Preenche os cartões
+            document.getElementById("areaMediaValor").textContent = moeda(valorMedia);
+            document.getElementById("areaMediaTaxa").textContent = `Taxa: ${moeda(taxaMedia)} / km`;
+
+            document.getElementById("areaJornadaValor").textContent = moeda(valorJornada);
+            document.getElementById("areaJornadaTaxa").textContent = `Taxa: ${moeda(taxaJornada)} / km`;
+
+            document.getElementById("areaInterjornadaValor").textContent = moeda(valorInterjornada);
+            document.getElementById("areaInterjornadaTaxa").textContent = `Taxa: ${moeda(taxaInterjornada)} / km`;
+
+            document.getElementById("areaPicosValor").textContent = moeda(valorPicos);
+            document.getElementById("areaPicosTaxa").textContent = `Taxa: ${moeda(taxaPicos)} / km`;
+
+            document.getElementById("areaTotalValor").textContent = moeda(somaValores);
+        }
+
+        function logout() {
+
+            localStorage.removeItem("motorista");
+
+            window.location.href =
+                "login.html";
+        }
+
+    </script>
+
+</body>
+
+</html>

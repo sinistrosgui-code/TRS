@@ -62,7 +62,7 @@ body{
   background:
   linear-gradient(
     135deg,
-    #111111 0%,
+    #000000 0%,
     #232323 100%
   );
 
@@ -631,4 +631,131 @@ input:focus{
 .linha-total td {
   padding-top: 20px;
   padding-bottom: 20px;
+}
+/* ================================================= */
+/* ÁREAS E RESPONSIVIDADE MOBILE */
+/* ================================================= */
+
+.topo-botoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.acoes-secao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.botao-secundario {
+  display: inline-block;
+  text-decoration: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--preto);
+  color: var(--amarelo);
+  border: 1px solid var(--preto);
+  transition: 0.2s;
+}
+
+.botao-secundario:hover {
+  background: var(--grafite-2);
+  transform: translateY(-2px);
+}
+
+.cartao-subinfo {
+  display: block;
+  margin-top: 8px;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cartao.destaque .cartao-subinfo {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.cartoes-areas {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+@media (max-width: 768px) {
+  .titulo-secao {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .acoes-secao {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .topo-usuario {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .topo-botoes {
+    width: 100%;
+  }
+
+  .topo-botoes .botao-sair {
+    flex: 1;
+    text-align: center;
+  }
+
+  .cartoes-areas {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .cartao {
+    padding: 18px;
+  }
+}
+/* ================================================= */
+/* CAIXA DE EXPLICAÇÃO POR ÁREA (ÁREA DO MOTORISTA) */
+/* ================================================= */
+
+.cartao-area {
+  position: relative;
+  cursor: pointer;
+}
+
+.cartao-dica-toque {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #b58900;
+}
+
+.explicacao-area {
+  display: none;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff9e6;
+  border-left: 4px solid var(--amarelo);
+  color: var(--texto);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.cartao-area.aberta .explicacao-area {
+  display: block;
+}
+
+/* No computador, mostra ao passar o mouse por cima do cartão */
+@media (hover: hover) and (pointer: fine) {
+  .cartao-area:hover .explicacao-area {
+    display: block;
+  }
 }

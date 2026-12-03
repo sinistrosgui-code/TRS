@@ -127,6 +127,47 @@
 
     </section>
 
+    <!-- NOVA SEÇÃO: GANHOS POR ÁREA -->
+    <section class="titulo-secao" style="margin-top: 30px;">
+        <h2>Ganhos por Área</h2>
+    </section>
+
+    <section class="cartoes cartoes-areas">
+
+        <article class="cartao">
+            <span class="cartao-rotulo">Média</span>
+            <span class="cartao-valor" id="admAreaMediaValor">R$ 0,00</span>
+            <span class="cartao-subinfo" id="admAreaMediaTaxa">Taxa: R$ 0,00 / km</span>
+        </article>
+
+        <article class="cartao">
+            <span class="cartao-rotulo">Jornada</span>
+            <span class="cartao-valor" id="admAreaJornadaValor">R$ 0,00</span>
+            <span class="cartao-subinfo" id="admAreaJornadaTaxa">Taxa: R$ 0,00 / km</span>
+        </article>
+
+        <article class="cartao">
+            <span class="cartao-rotulo">Interjornada</span>
+            <span class="cartao-valor" id="admAreaInterjornadaValor">R$ 0,00</span>
+            <span class="cartao-subinfo" id="admAreaInterjornadaTaxa">Taxa: R$ 0,00 / km</span>
+        </article>
+
+        <article class="cartao">
+            <span class="cartao-rotulo">Picos</span>
+            <span class="cartao-valor" id="admAreaPicosValor">R$ 0,00</span>
+            <span class="cartao-subinfo" id="admAreaPicosTaxa">Taxa: R$ 0,00 / km</span>
+        </article>
+
+        <article class="cartao destaque">
+            <span class="cartao-rotulo">Total nas Áreas</span>
+            <span class="cartao-valor" id="admAreaTotalValor">R$ 0,00</span>
+            <span class="cartao-subinfo" id="admAreaKmBase">Base: 0 km</span>
+        </article>
+
+    </section>
+
+    <p class="aviso" id="avisoAreasAdm" style="margin-bottom: 24px;"></p>
+
     <section class="bloco">
 
         <h2>Detalhamento</h2>
@@ -213,6 +254,43 @@ document.getElementById(
 
 carregarMotoristas();
 
+function parseNumero(valor) {
+    if (typeof valor === "number") return Number.isFinite(valor) ? valor : 0;
+    if (!valor) return 0;
+    const limpo = String(valor).replace(",", ".").trim();
+    const num = Number(limpo);
+    return Number.isFinite(num) ? num : 0;
+}
+
+function moeda(valor) {
+    return Number(valor || 0)
+        .toLocaleString(
+            "pt-BR",
+            {
+                style: "currency",
+                currency: "BRL"
+            }
+        );
+}
+
+function zerarAreasAdm() {
+    document.getElementById("admAreaMediaValor").textContent = moeda(0);
+    document.getElementById("admAreaMediaTaxa").textContent = `Taxa: ${moeda(0)} / km`;
+
+    document.getElementById("admAreaJornadaValor").textContent = moeda(0);
+    document.getElementById("admAreaJornadaTaxa").textContent = `Taxa: ${moeda(0)} / km`;
+
+    document.getElementById("admAreaInterjornadaValor").textContent = moeda(0);
+    document.getElementById("admAreaInterjornadaTaxa").textContent = `Taxa: ${moeda(0)} / km`;
+
+    document.getElementById("admAreaPicosValor").textContent = moeda(0);
+    document.getElementById("admAreaPicosTaxa").textContent = `Taxa: ${moeda(0)} / km`;
+
+    document.getElementById("admAreaTotalValor").textContent = moeda(0);
+    document.getElementById("admAreaKmBase").textContent = "Base: 0 km";
+    document.getElementById("avisoAreasAdm").textContent = "";
+}
+
 async function carregarMotoristas(){
 
     const select =
@@ -264,49 +342,19 @@ document
 
         if(cpf){
 
-            carregarPagamento(
+            carregarDadosCompletos(
                 cpf
             );
+        } else {
+            zerarAreasAdm();
         }
 
     }
 );
 
-async function carregarPagamento(cpf){
+async function carregarDadosCompletos(cpf){
 
-    const { data } =
-        await supabaseClient
-            .from("pagamentos")
-            .select("*")
-            .eq(
-                "cpf_motorista",
-                cpf
-            )
-            .single();
-
-    if(!data){
-
-        alert(
-            "Pagamento não encontrado."
-        );
-
-        return;
-    }
-
-    const moeda = valor =>
-        Number(valor || 0)
-            .toLocaleString(
-                "pt-BR",
-                {
-                    style: "currency",
-                    currency: "BRL"
-                }
-            );
-
-    document.getElementById(
-        "competencia"
-    ).textContent =
-        data.competencia;
+    zerarAreasAdm();
 
     document.getElementById(
         "nomeMotorista"
@@ -324,74 +372,159 @@ async function carregarPagamento(cpf){
         ]
         .text;
 
-    document.getElementById(
-        "kmQuantidade"
-    ).textContent =
-        data.km_quantidade || 0;
+    const { data } =
+        await supabaseClient
+            .from("pagamentos")
+            .select("*")
+            .eq(
+                "cpf_motorista",
+                cpf
+            )
+            .order("id", { ascending: false })
+            .limit(1)
+            .maybeSingle();
 
-    document.getElementById(
-        "complementoQuantidade"
-    ).textContent =
-        data.complemento_quantidade || 0;
+    let kmBase = 0;
 
-    document.getElementById(
-        "kmTotal"
-    ).textContent =
-        Number(data.km_quantidade || 0)
-        +
-        Number(data.complemento_quantidade || 0);
+    if(!data){
 
-    document.getElementById(
-        "valorTotal"
-    ).textContent =
-        moeda(
-            data.valor_total
+        alert(
+            "Pagamento não encontrado."
         );
 
-    document.getElementById(
-        "dtKmQtd"
-    ).textContent =
-        data.km_quantidade || 0;
+    } else {
 
-    document.getElementById(
-        "dtKmValor"
-    ).textContent =
-        moeda(
-            data.km_valor
-        );
+        kmBase = parseNumero(data.km_quantidade);
 
-    document.getElementById(
-        "dtComplementoQtd"
-    ).textContent =
-        data.complemento_quantidade || 0;
+        document.getElementById(
+            "competencia"
+        ).textContent =
+            data.competencia;
 
-    document.getElementById(
-        "dtComplementoValor"
-    ).textContent =
-        moeda(
-            data.complemento_valor
-        );
+        document.getElementById(
+            "kmQuantidade"
+        ).textContent =
+            data.km_quantidade || 0;
 
-    document.getElementById(
-        "dtDiaria"
-    ).textContent =
-        moeda(
-            data.diaria_toco
-        );
+        document.getElementById(
+            "complementoQuantidade"
+        ).textContent =
+            data.complemento_quantidade || 0;
 
-    document.getElementById(
-        "dtOcorrencia"
-    ).textContent =
-        moeda(
-            data.ocorrencia_puxe_couro
-        );
+        document.getElementById(
+            "kmTotal"
+        ).textContent =
+            Number(data.km_quantidade || 0)
+            +
+            Number(data.complemento_quantidade || 0);
 
-    document.getElementById(
-        "dtTotal"
-    ).textContent =
-        moeda(
-            data.valor_total
-        );
+        document.getElementById(
+            "valorTotal"
+        ).textContent =
+            moeda(
+                data.valor_total
+            );
+
+        document.getElementById(
+            "dtKmQtd"
+        ).textContent =
+            data.km_quantidade || 0;
+
+        document.getElementById(
+            "dtKmValor"
+        ).textContent =
+            moeda(
+                data.km_valor
+            );
+
+        document.getElementById(
+            "dtComplementoQtd"
+        ).textContent =
+            data.complemento_quantidade || 0;
+
+        document.getElementById(
+            "dtComplementoValor"
+        ).textContent =
+            moeda(
+                data.complemento_valor
+            );
+
+        document.getElementById(
+            "dtDiaria"
+        ).textContent =
+            moeda(
+                data.diaria_toco
+            );
+
+        document.getElementById(
+            "dtOcorrencia"
+        ).textContent =
+            moeda(
+                data.ocorrencia_puxe_couro
+            );
+
+        document.getElementById(
+            "dtTotal"
+        ).textContent =
+            moeda(
+                data.valor_total
+            );
+    }
+
+    await carregarAreasAdm(cpf, kmBase);
+}
+
+async function carregarAreasAdm(cpf, kmBase) {
+
+    const aviso = document.getElementById("avisoAreasAdm");
+
+    document.getElementById("admAreaKmBase").textContent =
+        `Base: ${kmBase.toLocaleString("pt-BR")} km`;
+
+    const { data: area, error } =
+        await supabaseClient
+            .from("areas")
+            .select("*")
+            .eq("cpf_motorista", cpf)
+            .order("id", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+    if (error || !area) {
+        aviso.textContent =
+            "Nenhum registro encontrado na tabela de áreas para este motorista.";
+        return;
+    }
+
+    const taxaMedia = parseNumero(area.media);
+    const taxaJornada = parseNumero(area.jornada);
+    const taxaInterjornada = parseNumero(area.interjornada);
+    const taxaPicos = parseNumero(area.picos);
+
+    const valorMedia = taxaMedia * kmBase;
+    const valorJornada = taxaJornada * kmBase;
+    const valorInterjornada = taxaInterjornada * kmBase;
+    const valorPicos = taxaPicos * kmBase;
+
+    const somaValores =
+        valorMedia +
+        valorJornada +
+        valorInterjornada +
+        valorPicos;
+
+    document.getElementById("admAreaMediaValor").textContent = moeda(valorMedia);
+    document.getElementById("admAreaMediaTaxa").textContent = `Taxa: ${moeda(taxaMedia)} / km`;
+
+    document.getElementById("admAreaJornadaValor").textContent = moeda(valorJornada);
+    document.getElementById("admAreaJornadaTaxa").textContent = `Taxa: ${moeda(taxaJornada)} / km`;
+
+    document.getElementById("admAreaInterjornadaValor").textContent = moeda(valorInterjornada);
+    document.getElementById("admAreaInterjornadaTaxa").textContent = `Taxa: ${moeda(taxaInterjornada)} / km`;
+
+    document.getElementById("admAreaPicosValor").textContent = moeda(valorPicos);
+    document.getElementById("admAreaPicosTaxa").textContent = `Taxa: ${moeda(taxaPicos)} / km`;
+
+    document.getElementById("admAreaTotalValor").textContent = moeda(somaValores);
 }
 
 function logout(){
