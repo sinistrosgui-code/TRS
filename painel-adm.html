@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+
+<body class="pagina-painel">
+
+<header class="topo">
+
+    <div class="topo-conteudo">
+
+        <div class="topo-logo">
+            <span>Painel Administrativo</span>
+        </div>
+
+        <div class="topo-usuario">
+
+            <span>
+                Olá,
+                <strong id="nomeAdministrador"></strong>
+            </span>
+
+            <a
+                href="login.html"
+                class="botao-sair"
+                onclick="logout()">
+                Sair
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<main class="conteudo">
+
+    <section class="bloco">
+
+        <h2>Selecionar Motorista</h2>
+
+        <select
+            id="listaMotoristas"
+            style="
+                width:100%;
+                padding:12px;
+                border-radius:10px;
+                margin-top:10px;
+                margin-bottom:20px;
+            ">
+        </select>
+
+    </section>
+
+    <br>
+
+    <section class="titulo-secao">
+
+        <h2 id="nomeMotorista">
+            Selecione um motorista
+        </h2>
+
+        <span
+            class="mes"
+            id="competencia">
+            --
+        </span>
+
+    </section>
+
+    <section class="cartoes">
+
+        <article class="cartao">
+            <span class="cartao-rotulo">
+                KM Rodados
+            </span>
+
+            <span
+                class="cartao-valor"
+                id="kmQuantidade">
+                0
+            </span>
+        </article>
+
+        <article class="cartao">
+            <span class="cartao-rotulo">
+                KM Complemento
+            </span>
+
+            <span
+                class="cartao-valor"
+                id="complementoQuantidade">
+                0
+            </span>
+        </article>
+
+        <article class="cartao">
+            <span class="cartao-rotulo">
+                Total KM
+            </span>
+
+            <span
+                class="cartao-valor"
+                id="kmTotal">
+                0
+            </span>
+        </article>
+
+        <article class="cartao destaque">
+
+            <span class="cartao-rotulo">
+                Valor Total
+            </span>
+
+            <span
+                class="cartao-valor"
+                id="valorTotal">
+                R$ 0,00
+            </span>
+
+        </article>
+
+    </section>
+
+    <!-- NOVA SEÇÃO: GANHOS POR ÁREA -->
+    <section class="titulo-secao" style="margin-top: 30px;">
+        <h2>Ganhos por Área</h2>
+    </section>
+
+    <section class="cartoes cartoes-areas">
+
+        <article class="cartao">
+            <span class="cartao-rotulo">Média</span>
+            <span class="cartao-valor" id="admAreaMediaValor">R$ 0,00</span>
+            <span class="cartao-subinfo" id="admAreaMediaTaxa">Taxa: R$ 0,00 / km</span>
+        </article>
+
+        <article class="cartao">
+            <span class="cartao-rotulo">Jornada</span>
+            <span class="cartao-valor" id="admAreaJornadaValor">R$ 0,00</span>
+            <span class="cartao-subinfo" id="admAreaJornadaTaxa">Taxa: R$ 0,00 / km</span>
+        </article>
+
+        <article class="cartao">
+            <span class="cartao-rotulo">Interjornada</span>
+            <span class="cartao-valor" id="admAreaInterjornadaValor">R$ 0,00</span>
+            <span class="cartao-subinfo" id="admAreaInterjornadaTaxa">Taxa: R$ 0,00 / km</span>
+        </article>
+
+        <article class="cartao">
+            <span class="cartao-rotulo">Picos</span>
+            <span class="cartao-valor" id="admAreaPicosValor">R$ 0,00</span>
+            <span class="cartao-subinfo" id="admAreaPicosTaxa">Taxa: R$ 0,00 / km</span>
+        </article>
+
+        <article class="cartao destaque">
+            <span class="cartao-rotulo">Total nas Áreas</span>
+            <span class="cartao-valor" id="admAreaTotalValor">R$ 0,00</span>
+            <span class="cartao-subinfo" id="admAreaKmBase">Base: 0 km</span>
+        </article>
+
+    </section>
+
+    <p class="aviso" id="avisoAreasAdm" style="margin-bottom: 24px;"></p>
+
+    <section class="bloco">
+
+        <h2>Detalhamento</h2>
+
+        <table class="tabela">
+
+            <thead>
+
+                <tr>
+                    <th>Descrição</th>
+                    <th>Quantidade</th>
+                    <th>Valor</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>KM Rodados</td>
+                    <td id="dtKmQtd">0</td>
+                    <td id="dtKmValor">R$ 0,00</td>
+                </tr>
+
+                <tr>
+                    <td>Complemento</td>
+                    <td id="dtComplementoQtd">0</td>
+                    <td id="dtComplementoValor">R$ 0,00</td>
+                </tr>
+
+                <tr>
+                    <td>Diária Toco</td>
+                    <td>-</td>
+                    <td id="dtDiaria">R$ 0,00</td>
+                </tr>
+
+                <tr>
+                    <td>Ocorrência Puxe/Couro</td>
+                    <td>-</td>
+                    <td id="dtOcorrencia">R$ 0,00</td>
+                </tr>
+
+                <tr class="linha-total">
+                    <td>TOTAL</td>
+                    <td>-</td>
+                    <td id="dtTotal">R$ 0,00</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <!-- HISTÓRICO DE RECEBIMENTOS (ÚLTIMOS 6 MESES) -->
+    <section class="bloco" style="margin-top: 28px;">
+        <h2>Histórico de Recebimentos (Últimos 6 Meses)</h2>
+        <p class="aviso" id="avisoHistoricoPagamentosAdm"></p>
+        <div class="historico-lista" id="listaHistoricoPagamentosAdm"></div>
+    </section>
+
+    <!-- HISTÓRICO POR ÁREA (ÚLTIMOS 6 MESES) -->
+    <section class="bloco" style="margin-top: 28px;">
+        <h2>Histórico por Área (Últimos 6 Meses)</h2>
+        <p class="aviso" id="avisoHistoricoAreasAdm"></p>
+        <div class="historico-lista" id="listaHistoricoAreasAdm"></div>
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const supabaseClient =
+window.supabase.createClient(
+    "https://zfujippkuopxmbuidwym.supabase.co",
+    "sb_publishable_ZP11cyNHKF88XBnLZV_--g_nSgRctad"
+);
+
+const administrador =
+JSON.parse(
+    localStorage.getItem("administrador")
+);
+
+if(!administrador){
+
+    alert("Administrador não autenticado.");
+
+    window.location.href =
+        "login.html";
+}
+
+document.getElementById(
+    "nomeAdministrador"
+).textContent =
+    administrador.nome;
+
+carregarMotoristas();
+
+function alternarSanfona(botao) {
+    const item = botao.closest(".sanfona-item");
+    if (item) {
+        item.classList.toggle("aberta");
+    }
+}
+
+function parseNumero(valor) {
+    if (typeof valor === "number") return Number.isFinite(valor) ? valor : 0;
+    if (!valor) return 0;
+    const limpo = String(valor).replace(",", ".").trim();
+    const num = Number(limpo);
+    return Number.isFinite(num) ? num : 0;
+}
+
+function moeda(valor) {
+    return Number(valor || 0)
+        .toLocaleString(
+            "pt-BR",
+            {
+                style: "currency",
+                currency: "BRL"
+            }
+        );
+}
+
+function zerarAreasAdm() {
+    document.getElementById("admAreaMediaValor").textContent = moeda(0);
+    document.getElementById("admAreaMediaTaxa").textContent = `Taxa: ${moeda(0)} / km`;
+
+    document.getElementById("admAreaJornadaValor").textContent = moeda(0);
+    document.getElementById("admAreaJornadaTaxa").textContent = `Taxa: ${moeda(0)} / km`;
+
+    document.getElementById("admAreaInterjornadaValor").textContent = moeda(0);
+    document.getElementById("admAreaInterjornadaTaxa").textContent = `Taxa: ${moeda(0)} / km`;
+
+    document.getElementById("admAreaPicosValor").textContent = moeda(0);
+    document.getElementById("admAreaPicosTaxa").textContent = `Taxa: ${moeda(0)} / km`;
+
+    document.getElementById("admAreaTotalValor").textContent = moeda(0);
+    document.getElementById("admAreaKmBase").textContent = "Base: 0 km";
+    document.getElementById("avisoAreasAdm").textContent = "";
+}
+
+function limparHistoricosAdm() {
+    const listaPag = document.getElementById("listaHistoricoPagamentosAdm");
+    const avisoPag = document.getElementById("avisoHistoricoPagamentosAdm");
+    const listaArea = document.getElementById("listaHistoricoAreasAdm");
+    const avisoArea = document.getElementById("avisoHistoricoAreasAdm");
+
+    if (listaPag) listaPag.innerHTML = "";
+    if (avisoPag) avisoPag.textContent = "";
+    if (listaArea) listaArea.innerHTML = "";
+    if (avisoArea) avisoArea.textContent = "";
+}
+
+function renderizarHistoricoPagamentosAdm(registros) {
+    const lista = document.getElementById("listaHistoricoPagamentosAdm");
+    const aviso = document.getElementById("avisoHistoricoPagamentosAdm");
+
+    if (!lista || !aviso) return;
+
+    lista.innerHTML = "";
+
+    if (!registros || registros.length === 0) {
+        aviso.textContent = "Nenhum recebimento encontrado nos últimos 6 meses para este motorista.";
+        return;
+    }
+
+    aviso.textContent = "";
+
+    registros.forEach((item, indice) => {
+        const competenciaTexto = item.competencia || `Competência #${item.id}`;
+        const kmQtd = parseNumero(item.km_quantidade);
+        const compQtd = parseNumero(item.complemento_quantidade);
+        const kmTotal = kmQtd + compQtd;
+
+        const artigo = document.createElement("article");
+        artigo.className = indice === 0 ? "sanfona-item aberta" : "sanfona-item";
+
+        artigo.innerHTML = `
+            <button type="button" class="sanfona-cabecalho" onclick="alternarSanfona(this)">
+                <span class="sanfona-mes">${competenciaTexto}</span>
+                <div class="sanfona-resumo-dir">
+                    <span class="sanfona-total">${moeda(item.valor_total)}</span>
+                    <span class="sanfona-icone">▾</span>
+                </div>
+            </button>
+            <div class="sanfona-conteudo">
+                <div class="sanfona-grade">
+                    <div class="sanfona-box">
+                        <span>KM Rodados</span>
+                        <strong>${kmQtd.toLocaleString("pt-BR")} km (${moeda(item.km_valor)})</strong>
+                    </div>
+                    <div class="sanfona-box">
+                        <span>Complemento</span>
+                        <strong>${compQtd.toLocaleString("pt-BR")} km (${moeda(item.complemento_valor)})</strong>
+                    </div>
+                    <div class="sanfona-box">
+                        <span>Total KM</span>
+                        <strong>${kmTotal.toLocaleString("pt-BR")} km</strong>
+                    </div>
+                    <div class="sanfona-box">
+                        <span>Diária Toco</span>
+                        <strong>${moeda(item.diaria_toco)}</strong>
+                    </div>
+                    <div class="sanfona-box">
+                        <span>Ocorrência Puxe/Couro</span>
+                        <strong>${moeda(item.ocorrencia_puxe_couro)}</strong>
+                    </div>
+                    <div class="sanfona-box">
+                        <span>Valor Total</span>
+                        <strong>${moeda(item.valor_total)}</strong>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        lista.appendChild(artigo);
+    });
+}
+
+function calcularAreasDoMes(areaRegistro, kmBase) {
+    const taxaMedia = areaRegistro ? parseNumero(areaRegistro.media) : 0;
+    const taxaJornada = areaRegistro ? parseNumero(areaRegistro.jornada) : 0;
+    const taxaInterjornada = areaRegistro ? parseNumero(areaRegistro.interjornada) : 0;
+    const taxaPicos = areaRegistro ? parseNumero(areaRegistro.picos) : 0;
+
+    const valorMedia = taxaMedia * kmBase;
+    const valorJornada = taxaJornada * kmBase;
+    const valorInterjornada = taxaInterjornada * kmBase;
+    const valorPicos = taxaPicos * kmBase;
+
+    const somaValores =
+        valorMedia +
+        valorJornada +
+        valorInterjornada +
+        valorPicos;
+
+    return {
+        taxaMedia,
+        taxaJornada,
+        taxaInterjornada,
+        taxaPicos,
+        valorMedia,
+        valorJornada,
+        valorInterjornada,
+        valorPicos,
+        somaValores
+    };
+}
+
+function encontrarAreaParaMes(areasLista, competencia, indiceMes) {
+    if (!areasLista || areasLista.length === 0) return null;
+
+    if (competencia) {
+        const compNormalizada = String(competencia).trim().toLowerCase();
+        const exata = areasLista.find(
+            a => a.competencia && String(a.competencia).trim().toLowerCase() === compNormalizada
+        );
+        if (exata) return exata;
+    }
+
+    if (typeof indiceMes === "number" && areasLista[indiceMes]) {
+        return areasLista[indiceMes];
+    }
+
+    return areasLista[0];
+}
+
+function renderizarHistoricoAreasAdm(pagamentosLista, areasLista) {
+    const lista = document.getElementById("listaHistoricoAreasAdm");
+    const aviso = document.getElementById("avisoHistoricoAreasAdm");
+
+    if (!lista || !aviso) return;
+
+    lista.innerHTML = "";
+
+    if (!pagamentosLista || pagamentosLista.length === 0) {
+        aviso.textContent = "Nenhum histórico por área encontrado nos últimos 6 meses para este motorista.";
+        return;
+    }
+
+    aviso.textContent = "";
+
+    pagamentosLista.forEach((pag, indice) => {
+        const competenciaTexto = pag.competencia || `Competência #${pag.id}`;
+        const kmBase = parseNumero(pag.km_quantidade);
+        const areaRef = encontrarAreaParaMes(areasLista, pag.competencia, indice);
+        const calc = calcularAreasDoMes(areaRef, kmBase);
+
+        const artigo = document.createElement("article");
+        artigo.className = indice === 0 ? "sanfona-item aberta" : "sanfona-item";
+
+        artigo.innerHTML = `
+            <button type="button" class="sanfona-cabecalho" onclick="alternarSanfona(this)">
+                <span class="sanfona-mes">${competenciaTexto}</span>
+                <div class="sanfona-resumo-dir">
+                    <span class="sanfona-total">${moeda(calc.somaValores)}</span>
+                    <span class="sanfona-icone">▾</span>
+                </div>
+            </button>
+            <div class="sanfona-conteudo">
+                <div class="sanfona-grade">
+                    <div class="sanfona-box">
+                        <span>Média</span>
+                        <strong>${moeda(calc.valorMedia)}</strong>
+                        <small>Taxa: ${moeda(calc.taxaMedia)} / km</small>
+                    </div>
+                    <div class="sanfona-box">
+                        <span>Jornada</span>
+                        <strong>${moeda(calc.valorJornada)}</strong>
+                        <small>Taxa: ${moeda(calc.taxaJornada)} / km</small>
+                    </div>
+                    <div class="sanfona-box">
+                        <span>Interjornada</span>
+                        <strong>${moeda(calc.valorInterjornada)}</strong>
+                        <small>Taxa: ${moeda(calc.taxaInterjornada)} / km</small>
+                    </div>
+                    <div class="sanfona-box">
+                        <span>Picos</span>
+                        <strong>${moeda(calc.valorPicos)}</strong>
+                        <small>Taxa: ${moeda(calc.taxaPicos)} / km</small>
+                    </div>
+                    <div class="sanfona-box">
+                        <span>KM Base</span>
+                        <strong>${kmBase.toLocaleString("pt-BR")} km</strong>
+                        <small>Competência: ${competenciaTexto}</small>
+                    </div>
+                    <div class="sanfona-box">
+                        <span>Total nas Áreas</span>
+                        <strong>${moeda(calc.somaValores)}</strong>
+                        <small>Soma das 4 áreas</small>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        lista.appendChild(artigo);
+    });
+}
+
+async function carregarMotoristas(){
+
+    const select =
+        document.getElementById(
+            "listaMotoristas"
+        );
+
+    select.innerHTML =
+        "<option>Carregando...</option>";
+
+    const { data } =
+        await supabaseClient
+            .from("motoristas")
+            .select("*")
+            .order("nome");
+
+    select.innerHTML =
+        "<option value=''>Selecione um motorista</option>";
+
+    (data || []).forEach(motorista => {
+
+        const option =
+            document.createElement(
+                "option"
+            );
+
+        option.value =
+            motorista.cpf;
+
+        option.textContent =
+            motorista.nome;
+
+        select.appendChild(option);
+
+    });
+
+}
+
+document
+.getElementById(
+    "listaMotoristas"
+)
+.addEventListener(
+    "change",
+    function(){
+
+        const cpf =
+            this.value;
+
+        if(cpf){
+
+            carregarDadosCompletos(
+                cpf
+            );
+        } else {
+            zerarAreasAdm();
+            limparHistoricosAdm();
+        }
+
+    }
+);
+
+async function carregarDadosCompletos(cpf){
+
+    zerarAreasAdm();
+    limparHistoricosAdm();
+
+    const selectEl = document.getElementById("listaMotoristas");
+    document.getElementById("nomeMotorista").textContent =
+        selectEl.options[selectEl.selectedIndex].text;
+
+    const { data: pagamentos, error: erroPag } =
+        await supabaseClient
+            .from("pagamentos")
+            .select("*")
+            .eq(
+                "cpf_motorista",
+                cpf
+            )
+            .order("id", { ascending: false })
+            .limit(6);
+
+    const listaPagamentos = !erroPag && Array.isArray(pagamentos) ? pagamentos : [];
+    const data = listaPagamentos.length > 0 ? listaPagamentos[0] : null;
+
+    let kmBase = 0;
+
+    if(!data){
+
+        alert(
+            "Pagamento não encontrado."
+        );
+        document.getElementById("competencia").textContent = "--";
+        document.getElementById("kmQuantidade").textContent = 0;
+        document.getElementById("complementoQuantidade").textContent = 0;
+        document.getElementById("kmTotal").textContent = 0;
+        document.getElementById("valorTotal").textContent = moeda(0);
+        document.getElementById("dtKmQtd").textContent = 0;
+        document.getElementById("dtKmValor").textContent = moeda(0);
+        document.getElementById("dtComplementoQtd").textContent = 0;
+        document.getElementById("dtComplementoValor").textContent = moeda(0);
+        document.getElementById("dtDiaria").textContent = moeda(0);
+        document.getElementById("dtOcorrencia").textContent = moeda(0);
+        document.getElementById("dtTotal").textContent = moeda(0);
+
+    } else {
+
+        kmBase = parseNumero(data.km_quantidade);
+
+        document.getElementById(
+            "competencia"
+        ).textContent =
+            data.competencia;
+
+        document.getElementById(
+            "kmQuantidade"
+        ).textContent =
+            data.km_quantidade || 0;
+
+        document.getElementById(
+            "complementoQuantidade"
+        ).textContent =
+            data.complemento_quantidade || 0;
+
+        document.getElementById(
+            "kmTotal"
+        ).textContent =
+            Number(data.km_quantidade || 0)
+            +
+            Number(data.complemento_quantidade || 0);
+
+        document.getElementById(
+            "valorTotal"
+        ).textContent =
+            moeda(
+                data.valor_total
+            );
+
+        document.getElementById(
+            "dtKmQtd"
+        ).textContent =
+            data.km_quantidade || 0;
+
+        document.getElementById(
+            "dtKmValor"
+        ).textContent =
+            moeda(
+                data.km_valor
+            );
+
+        document.getElementById(
+            "dtComplementoQtd"
+        ).textContent =
+            data.complemento_quantidade || 0;
+
+        document.getElementById(
+            "dtComplementoValor"
+        ).textContent =
+            moeda(
+                data.complemento_valor
+            );
+
+        document.getElementById(
+            "dtDiaria"
+        ).textContent =
+            moeda(
+                data.diaria_toco
+            );
+
+        document.getElementById(
+            "dtOcorrencia"
+        ).textContent =
+            moeda(
+                data.ocorrencia_puxe_couro
+            );
+
+        document.getElementById(
+            "dtTotal"
+        ).textContent =
+            moeda(
+                data.valor_total
+            );
+    }
+
+    renderizarHistoricoPagamentosAdm(listaPagamentos);
+    await carregarAreasAdm(cpf, kmBase, listaPagamentos);
+}
+
+async function carregarAreasAdm(cpf, kmBase, listaPagamentos = []) {
+
+    const aviso = document.getElementById("avisoAreasAdm");
+
+    document.getElementById("admAreaKmBase").textContent =
+        `Base: ${kmBase.toLocaleString("pt-BR")} km`;
+
+    const { data: areasData, error } =
+        await supabaseClient
+            .from("areas")
+            .select("*")
+            .eq("cpf_motorista", cpf)
+            .order("id", { ascending: false })
+            .limit(6);
+
+    const areasLista = !error && Array.isArray(areasData) ? areasData : [];
+    const compAtual = listaPagamentos.length > 0 ? listaPagamentos[0].competencia : null;
+    const area = encontrarAreaParaMes(areasLista, compAtual, 0);
+
+    if (error || !area) {
+        aviso.textContent =
+            "Nenhum registro encontrado na tabela de áreas para este motorista.";
+        renderizarHistoricoAreasAdm(listaPagamentos, areasLista);
+        return;
+    }
+
+    const calc = calcularAreasDoMes(area, kmBase);
+
+    document.getElementById("admAreaMediaValor").textContent = moeda(calc.valorMedia);
+    document.getElementById("admAreaMediaTaxa").textContent = `Taxa: ${moeda(calc.taxaMedia)} / km`;
+
+    document.getElementById("admAreaJornadaValor").textContent = moeda(calc.valorJornada);
+    document.getElementById("admAreaJornadaTaxa").textContent = `Taxa: ${moeda(calc.taxaJornada)} / km`;
+
+    document.getElementById("admAreaInterjornadaValor").textContent = moeda(calc.valorInterjornada);
+    document.getElementById("admAreaInterjornadaTaxa").textContent = `Taxa: ${moeda(calc.taxaInterjornada)} / km`;
+
+    document.getElementById("admAreaPicosValor").textContent = moeda(calc.valorPicos);
+    document.getElementById("admAreaPicosTaxa").textContent = `Taxa: ${moeda(calc.taxaPicos)} / km`;
+
+    document.getElementById("admAreaTotalValor").textContent = moeda(calc.somaValores);
+
+    renderizarHistoricoAreasAdm(listaPagamentos, areasLista);
+}
+
+function logout(){
+
+    localStorage.removeItem(
+        "administrador"
+    );
+
+    window.location.href =
+        "login.html";
+
+}
+
+</script>
+
+</body>
+</html>
